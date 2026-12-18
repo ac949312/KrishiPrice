@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="kpBg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d4a38"/>
+      <stop offset="100%" stop-color="#031a13"/>
+    </linearGradient>
+    <linearGradient id="kpSpine" x1="17" y1="16" x2="25" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#a7f3d0"/>
+      <stop offset="55%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="kpRise" x1="27" y1="35" x2="47" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#d97706"/>
+      <stop offset="55%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#fef3c7"/>
+    </linearGradient>
+    <linearGradient id="kpLeg" x1="32" y1="33" x2="47" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#6ee7b7"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#kpBg)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="15.25" stroke="#ffffff" stroke-opacity="0.14" stroke-width="1.5"/>
+  <!-- Left Pillar (Botanical Emerald Column) -->
+  <path d="M17.5 22 C17.5 18.686 20.186 16 23.5 16 H24.5 V48 H19.5 C18.395 48 17.5 47.105 17.5 46 V22 Z" fill="url(#kpSpine)"/>
+  <!-- Upper Ascending Blade (Burnished Gold Growth Vector) -->
+  <path d="M27 30.5 L38.5 16 H46.5 L31.4 35 Z" fill="url(#kpRise)"/>
+  <!-- Lower Faceted Leg (Emerald Anchor) -->
+  <path d="M31.9 38.6 L36.2 33.2 L46.5 48 H38.5 Z" fill="url(#kpLeg)"/>
+</svg>

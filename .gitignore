@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+*.egg-info/
+
+# Local databases & env
+.env
+backend/.env
+*.db
+*.sqlite
+backend/.mysql_data/
+
+# Node / Vite
+node_modules/
+dist/
+.vite/
+
+# macOS / IDE
+.DS_Store
+*.log

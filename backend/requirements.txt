@@ -1,0 +1,33 @@
+# ── KrishiPrice Backend Requirements ─────────────────────────────
+# Core
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+gunicorn==27.0.1
+pydantic==2.10.4
+pydantic-settings==2.7.1
+SQLAlchemy==2.0.36
+
+# MySQL Database Driver
+pymysql==1.2.4
+cryptography>=44.0.0
+
+# Standard Authentication & Phone Validation
+PyJWT==2.15.1
+pwdlib[bcrypt]==0.4.2
+bcrypt==4.2.1
+phonenumbers==9.0.45
+email-validator==2.2.0
+python-multipart==0.0.20
+
+# Translation HTTP Client
+httpx==0.29.0
+
+# Data / ML
+pandas==2.2.3
+numpy==2.2.1
+scikit-learn==1.6.0
+joblib==1.4.2
+
+# PDF generation with full Indic HarfBuzz shaping
+fpdf2==2.9.0
+uharfbuzz==0.57.0
