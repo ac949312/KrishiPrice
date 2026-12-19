@@ -39,12 +39,6 @@ export default function Login() {
     }
   }
 
-  const fillDemoAdmin = () => {
-    setIdentifier('admin@krishiprice.in')
-    setPassword('admin123')
-    setError('')
-  }
-
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-[#f4f7f5]">
       {/* Left Photographic Enterprise Showcase Panel */}
@@ -221,19 +215,7 @@ export default function Login() {
                 </Button>
               </form>
 
-              <div className="mt-5 pt-5 border-t border-slate-100">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 bg-slate-50 rounded-xl p-3 border border-slate-200/70">
-                  <div>
-                    <span className="font-semibold text-slate-700 block">{t('auth.demoAdmin')}</span>
-                    <span className="font-mono text-[11px]">admin@krishiprice.in / admin123</span>
-                  </div>
-                  <Button type="button" size="sm" variant="outline" onClick={fillDemoAdmin}>
-                    {t('auth.useDemo')}
-                  </Button>
-                </div>
-              </div>
-
-              <p className="text-sm text-slate-500 text-center mt-6">
+              <p className="text-sm text-slate-500 text-center mt-6 pt-5 border-t border-slate-100">
                 {t('auth.newUser')}{' '}
                 <Link to="/register" className="text-emerald-700 hover:text-emerald-800 font-semibold">
                   {t('auth.createAccountLink')}

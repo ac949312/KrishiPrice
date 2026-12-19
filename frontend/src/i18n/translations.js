@@ -38,8 +38,6 @@ export const enTranslations = {
   'auth.passwordLabel': 'Password',
   'auth.signInBtn': 'Sign In',
   'auth.signingIn': 'Signing in...',
-  'auth.demoAdmin': 'Demo Admin Access',
-  'auth.useDemo': 'Use Demo',
   'auth.newUser': 'New to KrishiPrice?',
   'auth.createAccountLink': 'Create an account',
   'auth.registerTitle': 'Create your farmer account',
