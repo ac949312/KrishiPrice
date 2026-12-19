@@ -3,6 +3,7 @@ KrishiPrice — FastAPI Application Entry Point (MySQL + Render ready)
 """
 
 from contextlib import asynccontextmanager
+import threading
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,7 +11,7 @@ from sqlalchemy import inspect, text
 
 from app.config import get_settings
 from app.database import Base, engine, SessionLocal
-from app.models import Crop, User
+from app.models import Crop, MarketPrice, User
 
 settings = get_settings()
 
@@ -24,15 +25,24 @@ def _ensure_schema_migrations():
         if "users" in existing_tables:
             user_cols = {c["name"] for c in inspector.get_columns("users")}
             if "phone" not in user_cols:
-                conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(24) NULL"))
-                conn.execute(text("CREATE UNIQUE INDEX ix_users_phone ON users (phone)"))
+                try:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN phone VARCHAR(24) NULL"))
+                    conn.execute(text("CREATE UNIQUE INDEX ix_users_phone ON users (phone)"))
+                except Exception:
+                    pass
 
         if "market_prices" in existing_tables:
             mp_indexes = {idx["name"] for idx in inspector.get_indexes("market_prices")}
             if "ix_mp_crop_market_date" not in mp_indexes:
-                conn.execute(text("CREATE INDEX ix_mp_crop_market_date ON market_prices (crop_id, market_id, date)"))
+                try:
+                    conn.execute(text("CREATE INDEX ix_mp_crop_market_date ON market_prices (crop_id, market_id, date)"))
+                except Exception:
+                    pass
             if "ix_mp_crop_date" not in mp_indexes:
-                conn.execute(text("CREATE INDEX ix_mp_crop_date ON market_prices (crop_id, date)"))
+                try:
+                    conn.execute(text("CREATE INDEX ix_mp_crop_date ON market_prices (crop_id, date)"))
+                except Exception:
+                    pass
 
         if "farms" in existing_tables:
             farm_cols = {c["name"] for c in inspector.get_columns("farms")}
@@ -44,7 +54,19 @@ def _ensure_schema_migrations():
             ]
             for col_name, col_type in migrations:
                 if col_name not in farm_cols:
-                    conn.execute(text(f"ALTER TABLE farms ADD COLUMN {col_name} {col_type}"))
+                    try:
+                        conn.execute(text(f"ALTER TABLE farms ADD COLUMN {col_name} {col_type}"))
+                    except Exception:
+                        pass
+
+
+def _background_seed_prices():
+    """Populate 113k historical prices asynchronously after /health binds cleanly."""
+    try:
+        from seed_db import seed_price_history
+        seed_price_history()
+    except Exception as exc:
+        print(f"Background price seed warning: {exc}")
 
 
 @asynccontextmanager
@@ -52,18 +74,22 @@ async def lifespan(app: FastAPI):
     Base.metadata.create_all(bind=engine)
     _ensure_schema_migrations()
 
-    # Auto-seed fresh cloud/Render MySQL databases on first startup
+    # Auto-seed fresh cloud/Render MySQL databases cleanly without blocking port bind
     if settings.AUTO_SEED:
         db = SessionLocal()
         try:
             has_crops = db.query(Crop).count() > 0
             has_users = db.query(User).count() > 0
+            price_count = db.query(MarketPrice).count()
         finally:
             db.close()
 
         if not has_crops or not has_users:
-            from seed_db import seed_database
-            seed_database()
+            from seed_db import seed_master_data
+            seed_master_data()
+
+        if price_count < 110000:
+            threading.Thread(target=_background_seed_prices, daemon=True).start()
 
     yield
 

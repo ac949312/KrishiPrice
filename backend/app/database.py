@@ -1,20 +1,32 @@
 """
-Database engine, session factory, and Base model configured for MySQL (PyMySQL)
+Database engine, session factory, and Base model configured for MySQL (PyMySQL / TiDB Cloud)
 with cloud/Render SSL and connection-pool resilience.
 """
 
 import ssl
-from urllib.parse import urlparse, parse_qs, urlencode, urlunparse
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
+
+import certifi
 from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, declarative_base
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 from app.config import get_settings
 
 settings = get_settings()
 
+_SSL_QUERY_KEYS = (
+    "ssl-mode",
+    "ssl_mode",
+    "ssl",
+    "ssl_ca",
+    "ssl_verify_cert",
+    "ssl_verify_identity",
+    "tls",
+)
+
 
 def _prepare_db_config(raw_url: str) -> tuple[str, dict]:
-    """Normalize MySQL connection URLs (local or hosted cloud providers) for SQLAlchemy + PyMySQL."""
+    """Normalize MySQL connection URLs (local, TiDB Cloud, or other hosted MySQL) for PyMySQL."""
     url = raw_url.strip()
     if url.startswith("mysql://"):
         url = "mysql+pymysql://" + url[len("mysql://"):]
@@ -29,9 +41,20 @@ def _prepare_db_config(raw_url: str) -> tuple[str, dict]:
     qs = parse_qs(parsed.query)
     connect_args: dict = {}
 
-    ssl_mode = (qs.pop("ssl-mode", [None])[0] or qs.pop("ssl_mode", [None])[0] or "").upper()
-    if ssl_mode in {"REQUIRED", "VERIFY_CA", "VERIFY_IDENTITY"} or "aivencloud.com" in (parsed.hostname or "") or "tidbcloud.com" in (parsed.hostname or ""):
-        ctx = ssl.create_default_context()
+    ssl_mode = (qs.get("ssl-mode", [None])[0] or qs.get("ssl_mode", [None])[0] or "").upper()
+    ssl_flag = (qs.get("ssl", [None])[0] or qs.get("tls", [None])[0] or "").lower()
+    for key in _SSL_QUERY_KEYS:
+        qs.pop(key, None)
+
+    host = (parsed.hostname or "").lower()
+    needs_ssl = (
+        ssl_mode in {"REQUIRED", "VERIFY_CA", "VERIFY_IDENTITY"}
+        or ssl_flag in {"true", "1", "required"}
+        or "aivencloud.com" in host
+        or "tidbcloud.com" in host
+    )
+    if needs_ssl:
+        ctx = ssl.create_default_context(cafile=certifi.where())
         if ssl_mode == "REQUIRED":
             ctx.check_hostname = False
             ctx.verify_mode = ssl.CERT_NONE
@@ -55,9 +78,9 @@ engine_kwargs = {
 if not is_sqlite:
     engine_kwargs.update({
         "pool_pre_ping": True,
-        "pool_recycle": 280,
-        "pool_size": 10,
-        "max_overflow": 20,
+        "pool_recycle": 240,
+        "pool_size": 5,
+        "max_overflow": 10,
     })
 
 engine = create_engine(db_url, **engine_kwargs)
